@@ -1,0 +1,1858 @@
+
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Programação SIAC 2025</title>
+        <style>
+            :root {
+                --color-oral: #3498db; --color-poster: #2ecc71; --color-eposter: #f39c12;
+                --color-oficina: #9b59b6; --color-minicurso: #e74c3c; --color-outra: #7f8c8d;
+                --bg-color: #f4f7f6; --card-bg: #ffffff; --text-color: #333;
+                --header-bg: #2c3e50; --header-text: #ecf0f1; --border-radius: 8px;
+                --shadow: 0 4px 8px rgba(0,0,0,0.1);
+            }
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 20px; line-height: 1.6; }
+            .container { max-width: 1200px; margin: 0 auto; padding: 0; background: var(--card-bg); border-radius: var(--border-radius); box-shadow: var(--shadow); overflow: hidden; }
+            header { background: var(--header-bg); color: var(--header-text); padding: 25px 30px; text-align: center; }
+            .event-logo { max-height: 70px; margin-bottom: 15px; }
+            header h1 { margin: 0; font-size: 1.8em; font-weight: 300; }
+            header p { margin: 5px 0 0 0; color: #bdc3c7; }
+            #controls { padding: 20px; background-color: #ecf0f1; border-bottom: 2px solid #bdc3c7; }
+            #filters h3 { margin-top: 0; color: var(--header-bg); border-bottom: 2px solid var(--header-bg); padding-bottom: 5px; }
+            #filters { display: flex; flex-wrap: wrap; gap: 15px; align-items: center; }
+            .filter-label { display: flex; align-items: center; cursor: pointer; padding: 5px 10px; background-color: white; border-radius: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); transition: transform 0.2s; }
+            .filter-label:hover { transform: translateY(-2px); }
+            .filter-checkbox { display: none; }
+            .checkbox-custom { width: 20px; height: 20px; border: 2px solid #ccc; border-radius: 50%; margin-right: 8px; transition: all 0.2s; }
+            .filter-checkbox:checked + .checkbox-custom { border-width: 6px; }
+            .day-tabs-nav { display: flex; background-color: #34495e; padding: 0 10px; }
+            .day-tab { background-color: transparent; border: none; color: #bdc3c7; padding: 15px 25px; cursor: pointer; font-size: 1em; font-weight: bold; transition: all 0.3s ease; border-bottom: 4px solid transparent; }
+            .day-tab:hover { background-color: #4e6a85; color: white; }
+            .day-tab.active { color: white; border-bottom: 4px solid var(--color-oral); }
+            #schedule { padding: 20px; }
+            .day-container { display: none; } .day-container.active { display: block; animation: fadeIn 0.5s; }
+            @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+            .day-container h2 { color: var(--header-bg); border-bottom: 3px solid var(--header-bg); padding-bottom: 10px; }
+            .timeslot-container { margin-left: 20px; padding-left: 20px; border-left: 3px solid #bdc3c7; padding-bottom: 20px; margin-top: 20px; }
+            .sessions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+            .session-card { background-color: var(--card-bg); border-radius: var(--border-radius); padding: 15px; box-shadow: var(--shadow); border-left: 5px solid; position: relative; transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; }
+            .session-card:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0,0,0,0.15); }
+            .session-card h4 { margin: 0 0 10px 0; } .session-card p { margin: 0; font-size: 0.9em; color: #555; }
+            .modalidade-oral { border-color: var(--color-oral); } .modalidade-poster { border-color: var(--color-poster); } .modalidade-eposter { border-color: var(--color-eposter); } .modalidade-oficina { border-color: var(--color-oficina); } .modalidade-minicurso { border-color: var(--color-minicurso); } .modalidade-outra { border-color: var(--color-outra); }
+            .checkbox-custom.modalidade-oral { border-color: var(--color-oral); } .checkbox-custom.modalidade-poster { border-color: var(--color-poster); } .checkbox-custom.modalidade-eposter { border-color: var(--color-eposter); } .checkbox-custom.modalidade-oficina { border-color: var(--color-oficina); } .checkbox-custom.modalidade-minicurso { border-color: var(--color-minicurso); } .checkbox-custom.modalidade-outra { border-color: var(--color-outra); }
+            .tooltip { visibility: hidden; opacity: 0; width: 350px; background-color: #2c3e50; color: #fff; text-align: left; border-radius: 6px; padding: 10px; position: absolute; z-index: 10; bottom: 110%; left: 50%; margin-left: -175px; transition: opacity 0.3s, visibility 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.3); font-size: 0.85em; }
+            .tooltip::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -5px; border-width: 5px; border-style: solid; border-color: #2c3e50 transparent transparent transparent; }
+            .session-card:hover .tooltip { visibility: visible; opacity: 1; }
+            .tooltip-content p { color: #ecf0f1; margin: 5px 0; } .tooltip-content strong { color: #bdc3c7; } .tooltip-content hr { border: 0; border-top: 1px solid #7f8c8d; margin: 8px 0; }
+            .tooltip-list { padding-left: 15px; max-height: 120px; overflow-y: auto; background: rgba(255,255,255,0.05); border-radius: 4px; padding: 5px; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <header>
+                <img src="https://sistemas2.macae.ufrj.br/siac/assets/images/LogoAtualSIAC.png" alt="Logo SIAC UFRJ" class="event-logo">
+                <h1>Programação SIAc 2025 - CCMN</h1>
+            </header>
+            <nav class="day-tabs-nav"><button class="day-tab active" onclick="showDay('day-panel-0', this)">Segunda</button><button class="day-tab " onclick="showDay('day-panel-1', this)">Terça</button><button class="day-tab " onclick="showDay('day-panel-2', this)">Quarta</button><button class="day-tab " onclick="showDay('day-panel-3', this)">Quinta</button><button class="day-tab " onclick="showDay('day-panel-4', this)">Sexta</button></nav>
+            <div id="controls">
+                <h3>Filtrar por Modalidade</h3>
+                <div id="filters">
+            <label class="filter-label">
+                <input type="checkbox" class="filter-checkbox" value="modalidade-minicurso" checked onchange="updateFilters()">
+                <span class="checkbox-custom modalidade-minicurso"></span> Minicurso (atividade extra)
+            </label>
+        
+            <label class="filter-label">
+                <input type="checkbox" class="filter-checkbox" value="modalidade-oficina" checked onchange="updateFilters()">
+                <span class="checkbox-custom modalidade-oficina"></span> Oficina Avaliada
+            </label>
+        
+            <label class="filter-label">
+                <input type="checkbox" class="filter-checkbox" value="modalidade-oficina" checked onchange="updateFilters()">
+                <span class="checkbox-custom modalidade-oficina"></span> Oficina Não Avaliada (atividade extra)
+            </label>
+        
+            <label class="filter-label">
+                <input type="checkbox" class="filter-checkbox" value="modalidade-oral" checked onchange="updateFilters()">
+                <span class="checkbox-custom modalidade-oral"></span> Oral
+            </label>
+        
+            <label class="filter-label">
+                <input type="checkbox" class="filter-checkbox" value="modalidade-poster" checked onchange="updateFilters()">
+                <span class="checkbox-custom modalidade-poster"></span> Pôster
+            </label>
+        
+            <label class="filter-label">
+                <input type="checkbox" class="filter-checkbox" value="modalidade-eposter" checked onchange="updateFilters()">
+                <span class="checkbox-custom modalidade-eposter"></span> Pôster Virtual
+            </label>
+        </div>
+            </div>
+            <div id="schedule"><div id="day-panel-0" class="day-container active"><h2>22/09/2025 (Segunda)</h2>
+                    <div class="timeslot-container"><h3>09:00 às 12:00h</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Sensoriamento Remoto</h4>
+                        <p class="session-location">CCMN / Decania - Sala 011</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.145</p>
+        <p><strong>Coordenador:</strong> <fabriciopolifke@igeo.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 011, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CHRISTIANE NASCIMENTO SANTOS  <CHRISTIANE_NS@YAHOO.COM.BR><br>DANIEL ANDRES RODRIGUEZ  <daniel.andres@coc.ufrj.br><br>LEONARDO DE FARIA PERES  <leonardo.peres@igeo.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1190<br>2027<br>2064<br>3798<br>3807<br>4615</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Astrofísica, Cosmologia e Gravitação</h4>
+                        <p class="session-location">CCMN / Decania - Sala 004</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.325</p>
+        <p><strong>Coordenador:</strong> <daniela@if.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 004, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ALFONSO BALLON BAYONA  <aballonb@if.ufrj.br><br>CARLOS FARINA DE SOUZA  <farina@if.ufrj.br><br>DORA IZZO  <izzo@if.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>277<br>1261<br>1295<br>1336<br>1442<br>1587<br>4751<br>5038</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>BACIA DE ITABORAI</h4>
+                        <p class="session-location">CCMN / Decania - Sala 005</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> EXT.ORA.446</p>
+        <p><strong>Coordenador:</strong> <g.pires@geologia.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 005, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ALINE ROCHA DE SOUZA FERREIRA DE CASTRO  <alinecastro@igeo.ufrj.br><br>JORGE PICANÇO DE FIGUEIREDO  <j.figueiredo@geologia.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Extensão</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>2358<br>3206<br>3765<br>3958<br>4123</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO Angra dos Reis - 2M1</h4>
+                        <p class="session-location">CCMN -Decania - 002</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.468</p>
+        <p><strong>Coordenador:</strong> <williamribeiro@hotmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 002, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>MARCELO LOPES DE SOUZA  <mlopesdesouza@terra.com.br><br>NATHALIA LACERDA DE CARVALHO  <NLACERDACARVALHO@GMAIL.COM><br>WILLIAM RIBEIRO SILVA  <williamribeiro@hotmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>786<br>3440<br>3458<br>4435</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO Ipanema - 2M2</h4>
+                        <p class="session-location">CCMN -Decania - 015</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.469</p>
+        <p><strong>Coordenador:</strong> <marcospfgois@gmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 015, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ANA BRASIL MACHADO  <anamachado@igeo.ufrj.br><br>GISLENE APARECIDA DOS SANTOS  <gislenesantos@igeo.ufrj.br><br>MARCOS PAULO FERREIRA DE GOIS  <marcospfgois@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>2487<br>2507<br>2723<br>4929</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Sistemas inteligentes e Impactos Plurais I</h4>
+                        <p class="session-location">CCMN -Decania - 006</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.546</p>
+        <p><strong>Coordenador:</strong> <sergioserra@gmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 006, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>LUIZ ARTHUR SILVA DE FARIA  <luizart@cos.ufrj.br><br>PRISCILA MACHADO VIEIRA LIMA  <priscila.lima@nce.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>4347<br>5148<br>5325<br>5331<br>5443<br>6037<br>6507</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza, 
+Ciências Matem e da Terra / Tecnologia / Ciências da Saúde</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>OV 1 Ceres</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.757</p>
+        <p><strong>Coordenador:</strong> <helio@ov.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>PAULO AFRANIO AUGUSTO LOPES  <plopes@ov.ufrj.br><br>SILVIA LORENZ-MARTINS  <slorenz@ov.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>333<br>1540<br>1625<br>2835<br>4101<br>6357<br>6508</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>QUÍMICA ORAL DIURNO 1</h4>
+                        <p class="session-location">CCMN - 08</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.838</p>
+        <p><strong>Coordenador:</strong> <gabrielavanini@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN, 08</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>FERNANDO HENRIQUE CINCOTTO  <fernandocincotto@iq.ufrj.br><br>LEANDRO SOTER DE MARIZ E MIRANDA  <leandrosoter@iq.ufrj.br><br>ROBERTO B. FARIA  <faria@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>284<br>385<br>1322<br>1340<br>1774<br>3457<br>3797</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>QUÍMICA ORAL DIURNO 3</h4>
+                        <p class="session-location">CCMN - 12</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.886</p>
+        <p><strong>Coordenador:</strong> <daniella@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN, 12, F3</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CARLOS EDUARDO DE PAULA  <carlosdepaula@iq.ufrj.br><br>MARTA ELOISA MEDEIROS  <martam@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>818<br>1147<br>1848<br>2060<br>3192<br>3239<br>4885</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>13:00 às 14:30h somente oficinas e minicursos</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-minicurso" data-modalidade="modalidade-minicurso">
+                        <h4>MINICURSO: INTRODUÇÃO À CIÊNCIA DO CAFÉ     CLAUDIA REZENDE</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI..1003</p>
+        <p><strong>Coordenador:</strong> <claudia.rezendeufrj@gmail.com></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>N/A</div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>6103</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-minicurso" data-modalidade="modalidade-minicurso">
+                        <h4>Minicurso PROGAMAÇÃO EM PYTHON DE JOGOS DIGITAIS PARA A EDUCAÇÃO</h4>
+                        <p class="session-location">Laboratório do Futuro 2 (NCE - Térreo).</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI..1096</p>
+        <p><strong>Coordenador:</strong> <serdeira@nce.ufrj.br></p>
+        <p><strong>Local Completo:</strong> Laboratório do Futuro 2 (NCE - Térreo).</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>NATHALIA GROSSIO DE OLIVEIRA  <nathaliagrossio@nce.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>128</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>14:30 às 17:30h</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Meteorologia Aplicada</h4>
+                        <p class="session-location">CCMN / Decania - Sala 011</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.147</p>
+        <p><strong>Coordenador:</strong> <fernandavasconcellos@igeo.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 011, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>MAURO CIRANO  <mauro.cirano@igeo.ufrj.br><br>RAFAEL SAMPAIO  <samprafael@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>2991<br>4327<br>4497<br>4995<br>5076<br>5228<br>6500<br>6541</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Física da Matéria Condensada e Nanociência</h4>
+                        <p class="session-location">CCMN / Decania - Sala 004</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.326</p>
+        <p><strong>Coordenador:</strong> <toni@if.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 004, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>EDUARDO SOUZA FRAGA  <fraga@if.ufrj.br><br>ELIS HELENA DE CAMPOS PINTO SINNECKER  <elis@if.ufrj.br><br>VITORIA BARTHEM  <vitoria@if.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>19<br>146<br>905<br>1315<br>2290<br>6730</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>BACIA DE RESENDE</h4>
+                        <p class="session-location">CCMN / Decania - Sala 005</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.ORA.447</p>
+        <p><strong>Coordenador:</strong> <gleide@geologia.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 005, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>FRANCISCO MANOEL WOHNRATH TOGNOLI  <franciscotognoli@igeo.ufrj.br><br>PAULO VICTOR LUIZ GOMES DA COSTA PEREIRA  <paulovictor29@yahoo.com.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>945<br>5665<br>5735<br>6543</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>BACIA DO ARARIPE</h4>
+                        <p class="session-location">CCMN / Decania - Sala 016</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.454</p>
+        <p><strong>Coordenador:</strong> <graciano@geologia.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 016, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>FRANCISCO MANOEL WOHNRATH TOGNOLI  <franciscotognoli@igeo.ufrj.br><br>MAURICIUS NASCIMENTO MENEZES  <m.nascimento@geologia.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>833<br>1410<br>2389<br>4259<br>4806<br>4993<br>5014</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO Itamaracá 2T1</h4>
+                        <p class="session-location">CCMN -Decania - 002</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.473</p>
+        <p><strong>Coordenador:</strong> <carlamad@gmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 002, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CARLA BERNADETE MADUREIRA CRUZ  <carlamad@gmail.com><br>EVE ANNE BUHLER  <eve.buhler@igeo.ufrj.br><br>NATHALIA LACERDA DE CARVALHO  <NLACERDACARVALHO@GMAIL.COM></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>723<br>2233<br>3038<br>3461<br>4058<br>4785<br>4915<br>6385</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>ExtensaoOral-IF-IM-01</h4>
+                        <p class="session-location">CCMN / Decania - sala 010</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.ORA.474</p>
+        <p><strong>Coordenador:</strong> <agnaldo@im.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, sala 010, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CAROLINE LIMA DE SOUZA  <carolinelima@im.ufrj.br><br>SILVIA LORENZ-MARTINS  <slorenz@ov.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1041<br>2576<br>3526<br>3779<br>3987<br>5119</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO Botafogo - 2T2</h4>
+                        <p class="session-location">CCMN -Decania - 015</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.526</p>
+        <p><strong>Coordenador:</strong> <mlopesdesouza@terra.com.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 015, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>BERNARDO JOSÉ ALVAREZ DE CASTRO  <bernardo.castro.96@hotmail.com><br>MARCELO LOPES DE SOUZA  <mlopesdesouza@terra.com.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>67<br>2789<br>3272<br>3350<br>4233<br>4859<br>5042<br>5219</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Sistemas inteligentes e Impactos Plurais II</h4>
+                        <p class="session-location">CCMN -Decania - 006</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.547</p>
+        <p><strong>Coordenador:</strong> <beth@nce.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 006, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>GABRIEL RODRIGUES CALDAS DE AQUINO  <gabrielaquino@dcc.ufrj.br><br>MARCIA DE OLIVEIRA CARDOSO  <marcia@nce.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1425<br>3403<br>6171<br>6215<br>6219</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>OV 2 Mercúrio</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.755</p>
+        <p><strong>Coordenador:</strong> <diana@ov.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CARLOS ROBERTO RABAçA  <rabaca@ov.ufrj.br><br>ROGÉRIO MONTEIRO-OLIVEIRA  <rmo@on.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>425<br>799<br>985<br>1421<br>4596<br>4667<br>5831</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>QUÍMICA ORAL DIURNO 2</h4>
+                        <p class="session-location">CCMN - 08</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.876</p>
+        <p><strong>Coordenador:</strong> <lages@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN, 08, F3</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CARLOS ALBERTO DA SILVA RIEHL  <riehl@iq.ufrj.br><br>CLAUDIA REZENDE  <claudia.rezendeufrj@gmail.com><br>RODRIGO VOLCAN ALMEIDA  <volcan@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>497<br>725<br>739<br>1871<br>3453<br>3488</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>QUÍMICA ORAL DIURNO 4</h4>
+                        <p class="session-location">CCMN - 12</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.895</p>
+        <p><strong>Coordenador:</strong> <anobom@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN, 12</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>LUCIA PAIVA  <lpaiva@iq.ufrj.br><br>RODRIGO DA SILVA SOUZA  <rwronsk@gmail.com><br>RODRIGO LEANDRO SILVEIRA  <rodrigo.silveira@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>630<br>3024<br>4623<br>5256<br>5282<br>5506<br>6345<br>6734</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>18:30 às 20:30h</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO Iracema - 2N1</h4>
+                        <p class="session-location">CCMN -Decania - 002</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.472</p>
+        <p><strong>Coordenador:</strong> <fredericmonie@igeo.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 002, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>FRÉDÉRIC MONIÉ  <fredericmonie@igeo.ufrj.br><br>JÚLIA ADÃO BERNARDES  <julia.rlk@gmail.com><br>LICIO CAETANO DO REGO MONTEIRO  <liciomonteiro@igeo.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1797<br>4573<br>5051<br>5264<br>5361<br>5372</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Sessão Dialógica e Interdisciplinar 01: Geografia e Matemática</h4>
+                        <p class="session-location">CCMN -Decania - 015</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.ORA.521</p>
+        <p><strong>Coordenador:</strong> <penafiel@im.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 015, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>JOÃO BATISTA DE MORAIS PEREIRA  <joao@dme.ufrj.br><br>MONICA DOS SANTOS MARçAL  <monicamarcal@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>2145<br>3213<br>3657<br>3712<br>5062</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div></div><div id="day-panel-1" class="day-container "><h2>23/09/2025 (Terça)</h2>
+                    <div class="timeslot-container"><h3></h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oficina" data-modalidade="modalidade-oficina">
+                        <h4>RENOVÁVEIS −TECNOLOGIA E ARTE</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.OFI.1000</p>
+        <p><strong>Coordenador:</strong> <paulalessa@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>N/A</div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>N/A</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>09:00 às 12:00h</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Biometeorologia</h4>
+                        <p class="session-location">CCMN / Decania - Sala 011</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.148</p>
+        <p><strong>Coordenador:</strong> <claudinedereczynski@gmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 011, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ANA MARIA BUENO NUNES  <ana.nunes@igeo.ufrj.br><br>SUZANNA MARIA BONNET DE OLIVEIRA MARTINS  <suzanna@lma.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>3331<br>3336<br>3655<br>4531<br>4729<br>5088<br>5306<br>5416</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Física de Partículas e Campos</h4>
+                        <p class="session-location">CCMN / Decania - Sala 004</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.330</p>
+        <p><strong>Coordenador:</strong> <joras@if.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 004, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>FELIPE ROSA  <frosa@if.ufrj.br><br>NATHAN BESSA VIANA  <nathan@if.ufrj.br><br>YARA DO AMARAL COUTINHO  <yara@if.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>557<br>1067<br>1459<br>1549<br>4116<br>4157<br>4750<br>4877</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>BACIA DO PARANÁ</h4>
+                        <p class="session-location">CCMN / Decania - Sala 005</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.440</p>
+        <p><strong>Coordenador:</strong> <andre@geologia.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 005, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ATLAS CORRÊA NETO  <CORREA.NETO@GEOLOGIA.UFRJ.BR><br>CIRO ALEXANDRE ÁVILA  <avila@mn.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>85<br>369<br>541<br>2369<br>2488<br>4294<br>4754<br>5216</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>ExtensaoOral-IF-IM-02</h4>
+                        <p class="session-location">CCMN / Decania - sala 010</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.ORA.475</p>
+        <p><strong>Coordenador:</strong> <borghi@if.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, sala 010, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>LUCIA HELENA COUTINHO  <lucia@if.ufrj.br><br>RALPH DOS SANTOS SILVA  <ralph@im.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1876<br>2170<br>2354<br>2847<br>5213<br>6648</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO Porto Seguro - 3M1</h4>
+                        <p class="session-location">CCMN -Decania - 002</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.484</p>
+        <p><strong>Coordenador:</strong> <ricardogc.geo@gmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 002, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>MONICA DOS SANTOS MARçAL  <monicamarcal@gmail.com><br>RAFAEL WINTER RIBEIRO  <winter@igeo.ufrj.br><br>RICARDO CESAR  <ricardogc.geo@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>255<br>1379<br>2072<br>2085<br>3680<br>3700<br>4932</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO Guarujá - 3M2</h4>
+                        <p class="session-location">CCMN -Decania - 015</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.503</p>
+        <p><strong>Coordenador:</strong> <pmenezes@acd.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 015, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>AVELAR  <andreavelar@acd.ufrj.br><br>PAULO MáRCIO LEAL DE MENEZES  <pmenezes@acd.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>556<br>2708<br>3112<br>3267<br>3803<br>4198<br>4441</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Ambientes digitais e cibersegurança</h4>
+                        <p class="session-location">CCMN -Decania - 006</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.548</p>
+        <p><strong>Coordenador:</strong> <priscila.lima@nce.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 006, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>HENRIQUE SERDEIRA  <serdeira@nce.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>3352<br>3606<br>5001<br>5433<br>5459<br>5903</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza, 
+Ciências Matem e da Terra / Tecnologia / Ciências da Saúde</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>IC: Ciência de Dados Aplicada I</h4>
+                        <p class="session-location">CCMN -Decania - 010</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.UNI.ORA.661</p>
+        <p><strong>Coordenador:</strong> <valeriab@dcc.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 010, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>JOAO CARLOS PEREIRA DA SILVA  <jcps@dcc.ufrj.br><br>JULIANA BAPTISTA DOS SANTOS FRANçA  <julianabsf@ic.ufrj.br><br>PAULO ROBERTO MANN MARQUES JUNIOR  <paulomann@ic.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>689<br>1426<br>1682<br>2418<br>3010<br>3921</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>IC: Ciência de Dados/Cultura. (EPE-EXTENSÃO)</h4>
+                        <p class="session-location">CCMN / Decania - Sala 003</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.666</p>
+        <p><strong>Coordenador:</strong> <luziane@dcc.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 003, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ELDANAE NOGUEIRA TEIXEIRA  <eldany@ic.ufrj.br><br>MARCELLO GOULART TEIXEIRA  <marcellogt@ic.ufrj.br><br>MARIA HELENA CAUTIERO HORTA JARDIM  <mhelena@ic.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>4998<br>5205<br>5341<br>5739<br>5781</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>OV 3 Netuno</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.758</p>
+        <p><strong>Coordenador:</strong> <gustavo@ov.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ARIANNA CORTESI  <aricorte@ov.ufrj.br><br>MARCO GROSSI  <GROSSI@ASTRO.UFRJ.BR></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>915<br>973<br>2628<br>2727<br>2738<br>3536<br>3600</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>QUÍMICA ORAL DIURNO 5</h4>
+                        <p class="session-location">CCMN - 08</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.913</p>
+        <p><strong>Coordenador:</strong> <gabrielavanini@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN, 08</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ANA CLAUDIA DO AMARAL MELO  <anamelo@iq.ufrj.br><br>ELIZABETH RODITI LACHTER  <lachter@iq.ufrj.br><br>SERGIO DE PAULA MACHADO  <sergiopm@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>2157<br>2282<br>2451<br>3205<br>3675<br>6035<br>6285</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>QUÍMICA ORAL DIURNO 7</h4>
+                        <p class="session-location">CCMN - 12</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.918</p>
+        <p><strong>Coordenador:</strong> <casellato@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN, 12</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CLAUDIO CERQUEIRA LOPES  <claudiosabbatini@uol.com.br><br>NANCI CAMARA DE LUCAS GARDEN  <nanci.garden@gmail.com><br>RICARDO SPOSINA SOBRAL TEIXEIRA  <ricardot@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>347<br>1144<br>2700<br>4197<br>4612<br>6127</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Matemática 1</h4>
+                        <p class="session-location">CCMN / Decania - Sala 006</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.995</p>
+        <p><strong>Coordenador:</strong> <eulalia@im.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 006, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>HUGO TREMONTE DE CARVALHO  <hugo@dme.ufrj.br><br>RENAN VICENTE PINTO  <RENANVP@IM.UFRJ.BR><br>ROBERTO ANDRES VIVEROS VERA  <viveros.01@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>626<br>1462<br>1905<br>3716<br>5995<br>6046</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>13:00 às 14:30h somente oficinas e minicursos</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oficina" data-modalidade="modalidade-oficina">
+                        <h4>OFICINA: APRENDENDO QUÍMICA COM AS ROSAS E OUTROS VEGETAIS</h4>
+                        <p class="session-location">CCMN - 14</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI..999</p>
+        <p><strong>Coordenador:</strong> <rodolfosb@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN, 14, F3</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>N/A</div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>2330</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-minicurso" data-modalidade="modalidade-minicurso">
+                        <h4>MINICURSO: ACESSIBILIDADE E INCLUSÃO NO ENSINO DE QUÍMICA (DIURNO)</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI..1001</p>
+        <p><strong>Coordenador:</strong> <volcan@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>N/A</div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>3509</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>14:30 às 17:30h</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Eventos Extremos</h4>
+                        <p class="session-location">CCMN / Decania - Sala 011</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.149</p>
+        <p><strong>Coordenador:</strong> <anactn@gmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 011, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>JOSÉ RICARDO DE ALMEIDA FRANÇA  <jricardo@igeo.ufrj.br><br>LINO AUGUSTO SANDER DE CARVALHO  <lino.sander@gmail.com><br>WALLACE FIGUEIREDO MENEZES  <wallace.menezes@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>619<br>787<br>2028<br>3114<br>3170<br>3898<br>4065<br>6224</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Física Geral e Teórica 1</h4>
+                        <p class="session-location">CCMN / Decania - Sala 004</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.331</p>
+        <p><strong>Coordenador:</strong> <ribamar@if.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 004, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>DINEY SOARES ETHER JUNIOR  <ether@if.ufrj.br><br>FRANCOIS IMPENS  <impens@if.ufrj.br><br>RODRIGO LAGE SACRAMENTO  <rlagesacramento@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>752<br>2119<br>2931<br>3025<br>3346<br>5084<br>6150</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>BACIA DO PARNAÍBA</h4>
+                        <p class="session-location">CCMN / Decania - Sala 005</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.441</p>
+        <p><strong>Coordenador:</strong> <limeira@geologia.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 005, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ANDRE  <andre@geologia.ufrj.br><br>JOSE CARLOS SICOLI SEOANE  <cainho@geologia.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>618<br>1007<br>3158<br>4542<br>5196<br>5227<br>5823</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>ExtensaoOral-IF-IM-03</h4>
+                        <p class="session-location">CCMN / Decania - sala 010</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.ORA.476</p>
+        <p><strong>Coordenador:</strong> <flavia@im.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, sala 010, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CAMILLA FERREIRA DE SÁ CODEÇO  <camilla@if.ufrj.br><br>JOÃO BATISTA DE MORAIS PEREIRA  <joao@dme.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>3399<br>3635<br>4656<br>4981<br>5128<br>5364<br>6054</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO Boa Viagem 3T1</h4>
+                        <p class="session-location">CCMN -Decania - 002</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.486</p>
+        <p><strong>Coordenador:</strong> <liciomonteiro@igeo.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 002, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>FLAVIA MORAES LINS DE BARROS  <flaviamlb@gmail.com><br>LICIO CAETANO DO REGO MONTEIRO  <liciomonteiro@igeo.ufrj.br><br>MANOEL DO COUTO FERNANDES  <manoel.fernandes@igeo.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>398<br>3941<br>4404<br>4458<br>4793<br>5217<br>5590</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO Ubatuba - 3T2</h4>
+                        <p class="session-location">CCMN -Decania - 015</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.487</p>
+        <p><strong>Coordenador:</strong> <elizabeth.igeo@ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 015, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ELIZABETH MARIA FEITOSA DA ROCHA DE SOUZA  <elizabeth.igeo@ufrj.br><br>FRÉDÉRIC MONIÉ  <fredericmonie@igeo.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>136<br>644<br>1892<br>2117<br>3230<br>3618<br>4086<br>5101</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Ciência, Educação e Cultura</h4>
+                        <p class="session-location">CCMN -Decania - 006</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.549</p>
+        <p><strong>Coordenador:</strong> <froes@nce.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 006, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>MARCOS FIALHO DE CARVALHO  <fialho@nce.ufrj.br><br>NATHALIA GROSSIO DE OLIVEIRA  <nathaliagrossio@nce.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>4642<br>5023<br>5212<br>5368<br>5439</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza, 
+Ciências Matem e da Terra / Tecnologia / Ciências da Saúde</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>IC: Ciência da Computação</h4>
+                        <p class="session-location">CCMN / Decania - Sala 003</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.665</p>
+        <p><strong>Coordenador:</strong> <mluiza@ppgi.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 003, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ANGELA GONÇALVES  <angela.ic.ufrj@gmail.com><br>GISELI RABELLO LOPES  <giseli@ic.ufrj.br><br>RONALD CHIESSE DE SOUZA  <rcsouza@cos.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1456<br>2125<br>4218<br>5699</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>OV 4 Saturno</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.759</p>
+        <p><strong>Coordenador:</strong> <luanghezzi@ov.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>MARÍLIA GABRIELA CARDOSO CORRÊA CARLOS  <mariliacarlos@on.br><br>THIAGO S. GONCALVES  <tsg@astro.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>484<br>1077<br>1828<br>1844<br>3486<br>4585<br>4660</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>QUÍMICA ORAL DIURNO 6</h4>
+                        <p class="session-location">CCMN - 08</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.914</p>
+        <p><strong>Coordenador:</strong> <scalco@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN, 08</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ALINE DOMINGOS GONÇALVES  <alinedomingos@iq.ufrj.br><br>CARLOS CONTE  <conte@iq.ufrj.br><br>RODRIGO DA SILVA SOUZA  <rwronsk@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1291<br>1397<br>1709<br>3423<br>3625<br>4798</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>QUÍMICA ORAL DIURNO 8</h4>
+                        <p class="session-location">CCMN - 12</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.919</p>
+        <p><strong>Coordenador:</strong> <barbara.iq@gmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN, 12</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ALEXANDRE GUEDES TORRES  <torres@iq.ufrj.br><br>SIMONE PEREIRA DA SILVA RIBEIRO  <spsilva@iq.ufrj.br><br>THIAGO MESSIAS CARDOZO  <thiago@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>291<br>2695<br>2984<br>3495<br>6621<br>6638</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>18:30 às 20:30h</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO São Vicente - 3N1</h4>
+                        <p class="session-location">CCMN -Decania - 002</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.UNI.ORA.485</p>
+        <p><strong>Coordenador:</strong> <ejpmaia@gmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 002, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>EDUARDO JOSé PEREIRA MAIA  <ejpmaia@gmail.com><br>LETICIA PARENTE RIBEIRO  <leticiapr@igeo.ufrj.br><br>ROBERTA PEREIRA DA SILVA  <robertasilva@igeo.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>334<br>775<br>2837<br>3572<br>3781<br>4603<br>5500</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Sessão Dialógica e Interdisciplinar 02: Geografia e Matemática</h4>
+                        <p class="session-location">CCMN -Decania - 015</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.ORA.522</p>
+        <p><strong>Coordenador:</strong> <carolinelima@im.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 015, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>IARA SILVEIRA DO NASCIMENTO  <IARASN.GEO@GMAIL.COM><br>SELENE ALVES MAIA  <selene@im.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>3118<br>3545<br>5182<br>5355<br>5358<br>5481</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>QUÍMICA ORAL NOTURNO 1</h4>
+                        <p class="session-location">CCMN - 12</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.940</p>
+        <p><strong>Coordenador:</strong> <acog@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN, 12</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>RICARDO CUNHA MICHEL  <michel@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>201<br>355<br>1833<br>2195<br>5720</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-minicurso" data-modalidade="modalidade-minicurso">
+                        <h4>MINICURSO: ACESSIBILIDADE E INCLUSÃO NO ENSINO DE QUÍMICA (NOTURNO)</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI..1002</p>
+        <p><strong>Coordenador:</strong> <volcan@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>N/A</div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>3302</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div></div><div id="day-panel-2" class="day-container "><h2>24/09/2025 (Quarta)</h2>
+                    <div class="timeslot-container"><h3>09:00 às 12:00h</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Variabilidade e Mudanças Climáticas</h4>
+                        <p class="session-location">CCMN / Decania - Sala 011</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.150</p>
+        <p><strong>Coordenador:</strong> <luizpauloassad@gmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 011, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>EDILSON MARTON  <edilson.marton@igeo.ufrj.br><br>LUIZ CLAUDIO GOMES PIMENTEL  <pimentel65@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>488<br>984<br>2937<br>2980<br>4852<br>5114<br>5156<br>6601</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>Física Geral 1</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.POS.327</p>
+        <p><strong>Coordenador:</strong> <simone@if.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>DANIEL DE MIRANDA SILVEIRA  <daniel.miranda@if.ufrj.br><br>LUCIA HELENA COUTINHO  <lucia@if.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>440<br>1809<br>3767<br>3886<br>5961<br>6018<br>6074<br>6298</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>BACIA DE SANTOS</h4>
+                        <p class="session-location">CCMN-Instituto de Geociências - Corredor Acesso Museu da Geodiversidade-1</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.POS.457</p>
+        <p><strong>Coordenador:</strong> <hpolivanov@gmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN-Instituto de Geociências, Corredor Acesso Museu da Geodiversidade-1, térreo</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>RENATA DA SILVA SCHMITT  <schmitt@geologia.ufrj.br><br>RODRIGO VINAGRE CINTRA DA COSTA  <rodrigogeologo@yahoo.com.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1093<br>2584<br>4801<br>4949<br>5058<br>5858<br>6598<br>6620<br>6634</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>OV 5 Marte</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.760</p>
+        <p><strong>Coordenador:</strong> <ribamar@if.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CARLOS ROBERTO RABAçA  <rabaca@ov.ufrj.br><br>GUSTAVO MADEIRA  <madeira@on.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>698<br>967<br>971<br>1021<br>3333<br>5784<br>6470</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>OV Sidereus Nuncius</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.POS.762</p>
+        <p><strong>Coordenador:</strong> <diana@ov.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>BáRBARA CELI BRAGA CAMARGO  <bcbc@ov.ufrj.br><br>OSBALDO SÁNCHEZ GARCÍA  <osbaldo@ov.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1536<br>1874<br>2058<br>2103<br>5974</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>QUÍMICA PÔSTER DIURNO 1</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.POS.891</p>
+        <p><strong>Coordenador:</strong> <casellato@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>FERNANDA VERONESI MARINHO PONTES  <veronesi@iq.ufrj.br><br>MARCOS D. PEREIRA  <marcosdp@iq.ufrj.br><br>PEDRO HENRIQUE RAMOS DE OLIVEIRA  <peddrms@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>328<br>769<br>1978<br>3053<br>3233<br>4107<br>4828<br>6336</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>QUÍMICA PÔSTER DIURNO 2</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.POS.893</p>
+        <p><strong>Coordenador:</strong> <acog@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ALEXANDRE CARVALHO BERTOLI  <bertolialexandre@iq.ufrj.br><br>MARCOAURELIO ALMENARA  RODRIGUES  <almenara@iq.ufrj.br><br>RODOLFO SANTOS BARBOZA  <rodolfosb@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1300<br>1818<br>2317<br>2503<br>2504<br>4407<br>4870<br>5618</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>QUÍMICA PÔSTER DIURNO 3</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.POS.896</p>
+        <p><strong>Coordenador:</strong> <maiara@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>GRACIELA ARBILLA DE KLACHQUIN  <gracielaiq@gmail.com><br>MARCIA R SOARES  <marcia@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>673<br>1415<br>2026<br>2260<br>2915<br>4312<br>6347</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>QUÍMICA PÔSTER DIURNO 4</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.POS.898</p>
+        <p><strong>Coordenador:</strong> <scalco@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>FRANCISCO MAMOEL DOS SANTOS GARRIDO  <chico@iq.ufrj.br><br>SIMON JOHN GARDEN  <garden@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>458<br>1577<br>2453<br>4321<br>4883<br>5236<br>5420</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>QUÍMICA PÔSTER DIURNO 5</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.POS.900</p>
+        <p><strong>Coordenador:</strong> <viniciusottonio@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>FABIO NOGUEIRA  <fabiocsn@iq.ufrj.br><br>PEDRO HENRIQUE RAMOS DE OLIVEIRA  <peddrms@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1229<br>1418<br>1630<br>3177<br>3764<br>5232<br>5250</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>13h30 às 16h00 - somente E-pôsteres e Vídeos</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-eposter" data-modalidade="modalidade-eposter">
+                        <h4>BACIA DO ESPIRITO SANTO</h4>
+                        <p class="session-location">CCMN / Decania - Sala 005</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.EPO.460</p>
+        <p><strong>Coordenador:</strong> <katia@geologia.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 005, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>JULIO CEZAR MENDES  <julio@geologia.ufrj.br><br>RENATO RODRIGUEZ CABRAL RAMOS  <rramos@mn.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>45<br>305<br>1518<br>4154<br>4184<br>4201<br>4516</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-eposter" data-modalidade="modalidade-eposter">
+                        <h4>Física Geral 5</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.EPO.470</p>
+        <p><strong>Coordenador:</strong> <aricorte@ov.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>RAIMUNDO ROCHA DOS SANTOS  <rrds@if.ufrj.br><br>TOMOI KOIDE  <koide@if.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>545<br>1156<br>1623<br>3879<br>3882<br>3933<br>5226</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-eposter" data-modalidade="modalidade-eposter">
+                        <h4>QUÍMICA PÔSTER VIRTUAL 1</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.EPO.935</p>
+        <p><strong>Coordenador:</strong> <maiara@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>DANIEL GRASSESCHI  <dgrasseschi@iq.ufrj.br><br>MARIA LUIZA ROCCO DUARTE PEREIRA  <luiza@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>243<br>600<br>1898<br>2083<br>3816<br>4406<br>4599<br>5932</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-eposter" data-modalidade="modalidade-eposter">
+                        <h4>QUÍMICA POSTER VIRTUAL 2</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.EPO.952</p>
+        <p><strong>Coordenador:</strong> <roberto@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ELISA D'AVILA COSTA CAVALCANTI  <elisa@iq.ufrj.br><br>RICARDO ERTHAL SANTELLI  <santelli@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>906<br>2274<br>4072<br>4616<br>4702<br>5010<br>5200<br>5296</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-eposter" data-modalidade="modalidade-eposter">
+                        <h4>QUÍMICA PÔSTER VIRTUAL 5</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.EPO.956</p>
+        <p><strong>Coordenador:</strong> <gabrielavanini@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ELIS ELEUTHERIO  <eliscael@iq.ufrj.br><br>ROSANGELA SABBATINI CAPELLA LOPES LOPES  <sabatini@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>2253<br>2824<br>3275<br>3380<br>3912<br>4439<br>5171<br>6573</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>14:30 às 17:30h</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Clima</h4>
+                        <p class="session-location">CCMN / Decania - Sala 011</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.152</p>
+        <p><strong>Coordenador:</strong> <wanderson@igeo.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 011, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ANTONIO CARLOS DA SILVA OSCAR JÚNIOR   <antonio.junior@uerj.br><br>LUIZ FRANCISCO PIRES GUIMARÃES MAIA  <luizmaia@acd.ufrj.br><br>RENATA LIBONATI DOS SANTOS  <renata.libonati@igeo.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>2162<br>2229<br>2722<br>2765<br>3081<br>3584<br>4246<br>5600</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>Física Geral 3</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.POS.332</p>
+        <p><strong>Coordenador:</strong> <camilla@if.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>MARCELLO NETO  <mbsn@if.ufrj.br><br>MOHAMMED ELMASSALAMI  <massalam@if.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1096<br>1100<br>1145<br>1480<br>1699<br>3152<br>6117</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>GEO Praia do Flamengo - 4T1</h4>
+                        <p class="session-location">CCMN -Decania - Corredor principal-1</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.POS.527</p>
+        <p><strong>Coordenador:</strong> <carlamad@gmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, Corredor principal-1, térreo</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>BERNARDO JOSÉ ALVAREZ DE CASTRO  <bernardo.castro.96@hotmail.com><br>CARLA BERNADETE MADUREIRA CRUZ  <carlamad@gmail.com><br>LUIZ MENDES DE CARVALHO FILHO  <luiz.mendes.carvalho@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>2113<br>2395<br>2632<br>3103<br>3417<br>4022<br>5247<br>5249</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>OV 6 Sedna</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.761</p>
+        <p><strong>Coordenador:</strong> <helio@ov.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>BRUNO EDUARDO MORGADO  <bmorgado@astro.ufrj.br><br>HÉLIO DOTTO PEROTTONI  <hperottoni@on.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>703<br>978<br>979<br>1526<br>1563<br>1710<br>1787<br>5494</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>QUÍMICA PÔSTER DIURNO 6</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.POS.902</p>
+        <p><strong>Coordenador:</strong> <vicerodrigues@gmail.com></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>MARCIA R SOARES  <marcia@iq.ufrj.br><br>THAIS DELAZARE  <thdelazare@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1010<br>1502<br>3650<br>4586<br>5330<br>5511<br>5591<br>6220<br>6428</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>QUÍMICA PÔSTER DIURNO 7</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.POS.904</p>
+        <p><strong>Coordenador:</strong> <barbara.iq@gmail.com></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>GUILHERME OLIVEIRA  <cordeiro@iq.ufrj.br><br>ROBERTA KATLEN FUSCO MARRA  <robertamarra@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1510<br>1513<br>3285<br>4330<br>4864<br>5175<br>5794<br>6587</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>QUÍMICA PÔSTER DIURNO 8</h4>
+                        <p class="session-location">CCMN</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.POS.906</p>
+        <p><strong>Coordenador:</strong> <acog@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ALINE DOMINGOS GONÇALVES  <alinedomingos@iq.ufrj.br><br>LUCIANA PIZZATTI BARBOZA  <pizzatti@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>821<br>3998<br>4368<br>4424<br>4709<br>4732<br>5049<br>6608</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>QUÍMICA PÔSTER DIURNO  9</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.POS.908</p>
+        <p><strong>Coordenador:</strong> <lages@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>JOSUÉ SEBASTIAN BELLO  <jsbforero@gmail.com><br>LUIZA C MOURA  <lcmoura@acd.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>351<br>496<br>1644<br>2541<br>3140<br>3163<br>4761<br>4942<br>5065</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>QUÍMICA PÔSTER DIURNO 10</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.POS.910</p>
+        <p><strong>Coordenador:</strong> <></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>FERNANDA VERONESI MARINHO PONTES  <veronesi@iq.ufrj.br><br>NADIA MARIA COMERLATO  <nadia@iq.ufrj.br><br>RAFAEL DIAS MESQUITA  <rdmesquita@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>2057<br>3160<br>3876<br>3938<br>4034<br>5184<br>5315<br>6019<br>6335</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>16h às 18h30</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-eposter" data-modalidade="modalidade-eposter">
+                        <h4>Física Geral 4</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.EPO.333</p>
+        <p><strong>Coordenador:</strong> <rangel@if.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ERICA POLYCARPO  <poly@if.ufrj.br><br>THALES AZEVEDO  <thales@if.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1201<br>1345<br>1620<br>3784<br>3877<br>4108<br>4768</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>17h00 às 19h30 - somente E-pôsteres e Vídeos</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-eposter" data-modalidade="modalidade-eposter">
+                        <h4>QUÍMICA PÔSTER VIRTUAL 7</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.EPO.934</p>
+        <p><strong>Coordenador:</strong> <></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CÉLIA REGINA SOUSA DA SILVA  <sousa@iq.ufrj.br><br>DANIEL PERRONE  <danielperrone@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>510<br>566<br>633<br>3862<br>4911<br>5072<br>6264</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-eposter" data-modalidade="modalidade-eposter">
+                        <h4>QUÍMICA POSTER VIRTUAL 3</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.EPO.953</p>
+        <p><strong>Coordenador:</strong> <></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>BIANCA NEVES  <bcneves@iq.ufrj.br><br>PRISCILA TAMIASSO MARTINHON  <pris-martinhon@hotmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1238<br>1409<br>1703<br>1906<br>2379<br>2690<br>4096<br>4831</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-eposter" data-modalidade="modalidade-eposter">
+                        <h4>QUÍMICA PÔSTER VIRTUAL 4</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.EPO.955</p>
+        <p><strong>Coordenador:</strong> <></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>JOAQUIM FERNANDO MENDES DA SILVA  <joaquim@iq.ufrj.br><br>TALIS UELISSON DA SILVA  <talisus@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1843<br>2120<br>2823<br>2965<br>2971<br>5837<br>5887</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-eposter" data-modalidade="modalidade-eposter">
+                        <h4>QUÍMICA PÔSTER VIRTUAL 6</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.EPO.1081</p>
+        <p><strong>Coordenador:</strong> <></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CAMILA PALOMBO FERRAZ  <cpferraz@iq.ufrj.br><br>LIGIA MARIA MARINO VALENTE  <valente@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1506<br>2809<br>5144<br>5709<br>5821<br>6396</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>18:30 às 20:30h</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>GEO Vermelha - 4N1</h4>
+                        <p class="session-location">CCMN -Decania - Corredor principal-1</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.POS.528</p>
+        <p><strong>Coordenador:</strong> <carlosschaefer@igeo.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, Corredor principal-1, térreo</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CARLOS ERNESTO GONCALVES REYNAUD SCHAEFER  <carlosschaefer@igeo.ufrj.br><br>FELIPE GONÇALVES AMARAL  <f.g.amaral19@gmail.com><br>GUILHERME HISSA VILLAS BOAS  <guilherme.hissa@igeo.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>734<br>888<br>1725<br>3571<br>4939<br>5624<br>6575</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>QUÍMICA PÔSTER NOTURNO 1</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.POS.887</p>
+        <p><strong>Coordenador:</strong> <rodolfosb@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ALVICLER MAGALHAES  <alvicler@gmail.com><br>GABRIELA COELHO BREDA  <breda.gabriela@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1649<br>2901<br>4307<br>4517<br>5908<br>6673</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-poster" data-modalidade="modalidade-poster">
+                        <h4>QUÍMICA PÔSTER NOTURNO 2</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.POS.1029</p>
+        <p><strong>Coordenador:</strong> <></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>JUSSARA LOPES DE MIRANDA  <jussara@iq.ufrj.br><br>VIVIAN MARIA SAEZ MARTINEZ  <vivian.saez@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>2322<br>3482<br>3970<br>4046<br>6481</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>9h00 às 11h30  - somente E-pôsteres e Vídeos</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-eposter" data-modalidade="modalidade-eposter">
+                        <h4>Física Geral 2</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.EPO.328</p>
+        <p><strong>Coordenador:</strong> <benjamin@if.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ANGELO MARCIO DE SOUZA GOMES  <amgomes@if.ufrj.br><br>HENRIQUE BOSCHI FILHO  <boschi@if.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>528<br>1887<br>2614<br>3929<br>4066<br>5102<br>5152</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-eposter" data-modalidade="modalidade-eposter">
+                        <h4>BACIA DE TAUBATÉ</h4>
+                        <p class="session-location">CCMN / Decania - Sala 005</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.EPO.453</p>
+        <p><strong>Coordenador:</strong> <bergqvist@geologia.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 005, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>JOAO PAULO PORTO BARROS  <jp@geologia.ufrj.br><br>MARIA FILIPA PEREZ DA GAMA  <filipa@geologia.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>25<br>26<br>75<br>173<br>5255<br>5851<br>6384</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div></div><div id="day-panel-3" class="day-container "><h2>25/09/2025 (Quinta)</h2>
+                    <div class="timeslot-container"><h3></h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oficina" data-modalidade="modalidade-oficina">
+                        <h4>INTELIGÊNCIA ARTIFICAL E INCLUSÃO DIGITAL DE PESSOAS COM AUTISMO</h4>
+                        <p class="session-location">CCMN -Decania - 006</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.OFI.551</p>
+        <p><strong>Coordenador:</strong> <claudiam@nce.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 006, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ANTONIO REVAIL ALVES PEREIRA  <antoniorevail@gmail.com><br>ELIZABETH MARIA FREIRE DE JESUS  <beth@nce.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>516</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza, 
+Ciências Matem e da Terra / Tecnologia / Ciências da Saúde</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>09:00 às 12:00h</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Inovações em Meteorologia</h4>
+                        <p class="session-location">CCMN / Decania - Sala 011</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.153</p>
+        <p><strong>Coordenador:</strong> <CHRISTIANE_NS@YAHOO.COM.BR></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 011, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>FABRICIO POLIFKE DA SILVA  <fabriciopolifke@igeo.ufrj.br><br>FERNANDA CERQUEIRA VASCONCELLOS  <fernandavasconcellos@igeo.ufrj.br><br>HUGO ABI KARAM  <hugo@igeo.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>3151<br>3739<br>4194<br>4263<br>4983<br>5073<br>5151<br>6120</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Física Geral e Teórica 2</h4>
+                        <p class="session-location">CCMN / Decania - Sala 004</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.334</p>
+        <p><strong>Coordenador:</strong> <jctenorio@if.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 004, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>MAURICIO CALVAO  <mocalvao@gmail.com><br>MAURICIO PIRES  <pires@if.ufrj.br><br>SANDRA AMATO  <sandra@if.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>275<br>2989<br>3918<br>4743<br>5407<br>5615<br>5726<br>6559</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>BACIA DO AMAZONAS</h4>
+                        <p class="session-location">CCMN / Decania - Sala 005</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.442</p>
+        <p><strong>Coordenador:</strong> <rios.netto@geologia.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 005, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>JAIME JOAQUIM DIAS PRATA  <jaimejoaquimdias@gmail.com><br>KATIA LEITE MANSUR  <katia@geologia.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>648<br>1880<br>2391<br>3113<br>3790<br>5039<br>5082<br>6498</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO Grumari - 5M2</h4>
+                        <p class="session-location">CCMN -Decania - 015</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> EXT.UNI.ORA.500</p>
+        <p><strong>Coordenador:</strong> <pccgomes@yahoo.com.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 015, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CARLA BERNADETE MADUREIRA CRUZ  <carlamad@gmail.com><br>GISLENE APARECIDA DOS SANTOS  <gislenesantos@igeo.ufrj.br><br>PAULO CESAR DA COSTA GOMES  <pccgomes@yahoo.com.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>209<br>3432<br>3459<br>4014<br>4560<br>5757</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO Ilhabela  - 5M1</h4>
+                        <p class="session-location">CCMN -Decania - 002</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.508</p>
+        <p><strong>Coordenador:</strong> <nelsonff@acd.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 002, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>EVELYN DE CASTRO PORTO COSTA  <evelyncosta@igeo.ufrj.br><br>JÚLIA ADÃO BERNARDES  <julia.rlk@gmail.com><br>NELSON FERNANDES  <nelsonff@acd.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>581<br>977<br>2284<br>4746<br>4977<br>4987</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Educação e Tecnologia Educacional</h4>
+                        <p class="session-location">CCMN -Decania - 006</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.550</p>
+        <p><strong>Coordenador:</strong> <joao@nce.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 006, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ANDRESA ASSIS DE CARVALHO PEREIRA  <andresa.apereira@gmail.com><br>DANIEL SADOC MENASCHE  <danielsadoc@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1279<br>4060<br>4242<br>5063<br>5123<br>5169</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza, 
+Ciências Matem e da Terra / Tecnologia / Ciências da Saúde</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>IC: Algebra e Teoria da Computação I</h4>
+                        <p class="session-location">CCMN / Decania - sala 010</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.658</p>
+        <p><strong>Coordenador:</strong> <collier@ic.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, sala 010, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>DANIEL GREGORIO ALFARO VIGO  <dgalfaro@ic.ufrj.br><br>LUZIANE FERREIRA DE MENDONÇA  <luziane@dcc.ufrj.br><br>MARIA HELENA CAUTIERO HORTA JARDIM  <mhelena@ic.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>3277<br>5277<br>5482<br>5508<br>6162<br>6506</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>IC: Ciência de Dados Aplicada II</h4>
+                        <p class="session-location">CCMN / Decania - Sala 003</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.662</p>
+        <p><strong>Coordenador:</strong> <sergioserra@gmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 003, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ADRIANA SANTAROSA VIVACQUA  <avivacqua@dcc.ufrj.br><br>CAROLINA GIL MARCELINO  <carolina@dcc.ufrj.br><br>GABRIEL RODRIGUES CALDAS DE AQUINO  <gabrielaquino@dcc.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1668<br>2972<br>5526<br>5604<br>6480</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>QUÍMICA ORAL DIURNO 9</h4>
+                        <p class="session-location">CCMN - 08</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.922</p>
+        <p><strong>Coordenador:</strong> <roberto@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN, 08</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>MICHELLE JAKELINE CUNHA REZENDE  <mjcrezende@gmail.com><br>MONICA FERREIRA MOREIRA CARVALHO CARDOSO  <monica@iq.ufrj.br><br>RAFAEL A. ALLÃO CASSARO  <allao.cassaro@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>931<br>4305<br>5697<br>5708<br>6209</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>QUÍMICA ORAL DIURNO 11</h4>
+                        <p class="session-location">CCMN - 12</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.926</p>
+        <p><strong>Coordenador:</strong> <daniella@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN, 12</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>DENISE M G FREIRE  <freire@iq.ufrj.br><br>JOSUÉ SEBASTIAN BELLO  <jsbforero@gmail.com><br>RODRIGO DA SILVA BITZER  <bitzer@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>768<br>932<br>4000<br>4222<br>4295</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Matemática 2</h4>
+                        <p class="session-location">CCMN / Decania - Sala 006</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.993</p>
+        <p><strong>Coordenador:</strong> <marcia@cos.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 006, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>JOAO MIRANDA CARNEVALE  <carnevale@im.ufrj.br><br>RODRIGO CARDOSO DOS SANTOS  <professor.rodrigo.cardoso@gmail.com><br>THIAGO HARTZ  <thiagohartz@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>2410<br>3240<br>3365<br>3370<br>3559<br>4104</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>14:30 às 17:30h</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Física Aplicada, Física da Radiação e Médica</h4>
+                        <p class="session-location">CCMN / Decania - Sala 004</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.335</p>
+        <p><strong>Coordenador:</strong> <rmenezes@if.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 004, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>BRUNO DE MOURA ESCHER  <bmescher@if.ufrj.br><br>GABRIELA BARRETO LEMOS  <gabibl@if.ufrj.br><br>VINICIUS FRANCO LIMA  <vifranco@if.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1164<br>2309<br>2360<br>2698<br>3761<br>3812<br>5356<br>6520</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>BACIA SANFRANCISCANA</h4>
+                        <p class="session-location">CCMN / Decania - Sala 005</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.443</p>
+        <p><strong>Coordenador:</strong> <emilio@geologia.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 005, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>FELIPE VASCONCELLOS  <felipe.crocodilo@gmail.com><br>LEONARDO BORGHI  <lborghi@geologia.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1071<br>1169<br>1239<br>1565<br>1817<br>1853<br>3167</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO Leme - 5T2</h4>
+                        <p class="session-location">CCMN -Decania - 015</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.501</p>
+        <p><strong>Coordenador:</strong> <robertasilva@igeo.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 015, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ANTONIO JT GUERRA  <antoniotguerra@gmail.com><br>MARIA NAÍSE DE OLIVEIRA PEIXOTO  <marianaisepeixoto@gmail.com><br>ROBERTA PEREIRA DA SILVA  <robertasilva@igeo.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1427<br>1428<br>2042<br>2792<br>3602<br>4501</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO Pontal - 5T1</h4>
+                        <p class="session-location">CCMN -Decania - 002</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.510</p>
+        <p><strong>Coordenador:</strong> <andreavelar@acd.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 002, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>AVELAR  <andreavelar@acd.ufrj.br><br>CARLOS ERNESTO GONCALVES REYNAUD SCHAEFER  <carlosschaefer@igeo.ufrj.br><br>ELIZABETH MARIA FEITOSA DA ROCHA DE SOUZA  <elizabeth.igeo@ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>2185<br>4511<br>4912<br>5294<br>6380</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>CORPOS, SÁUDE E MENTE</h4>
+                        <p class="session-location">CCMN -Decania - 008</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.610</p>
+        <p><strong>Coordenador:</strong> <martasimoesperes@ccmn.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 008, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>LUCIANA SÁ BRITO  <sabritoluciana@gmail.com><br>MARIA LETICIA GALLUZZI NUNES  <galluzzi@acd.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>551<br>1074<br>4391</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza, 
+Ciências Matem e da Terra / Tecnologia / Ciências da Saúde</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>IC: Algebra e Teoria da Computação II</h4>
+                        <p class="session-location">CCMN / Decania - sala 010</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.659</p>
+        <p><strong>Coordenador:</strong> <carla@ic.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, sala 010, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>HUGO DE HOLANDA CUNHA NOBREGA  <hugonobrega@ic.ufrj.br><br>JOAO ANTONIO RECIO DA PAIXAO  <jarpao@gmail.com><br>JULIANA VIANNA VALERIO  <juvianna@dcc.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>947<br>950</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>IC: Desenvolvendo Ações de Disseminação de Informações e de Conhecimentos</h4>
+                        <p class="session-location">CCMN / Decania - Sala 003</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.ORA.667</p>
+        <p><strong>Coordenador:</strong> <carolina@dcc.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 003, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>MARCOS TOMAZZOLI LEIPNITZ  <marcosleipnitz@ic.ufrj.br><br>SILAS LIMA FILHO  <silaslfilho@ic.ufrj.br><br>VIVIAN DOS SANTOS SILVA  <vivian@ic.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>3321<br>4278<br>5000<br>5705<br>6029<br>6360</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>QUÍMICA ORAL DIURNO 10</h4>
+                        <p class="session-location">CCMN - 08</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.925</p>
+        <p><strong>Coordenador:</strong> <daniella@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN, 08</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>DéBORA FRANçA DE ANDRADE   <debora.franca.andrade@gmail.com><br>MARCIELA SCARPELLINI  <marcielas@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>4807<br>4917<br>5287<br>5544<br>6004<br>6518</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>QUÍMICA ORAL DIURNO 12</h4>
+                        <p class="session-location">CCMN - 12</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.928</p>
+        <p><strong>Coordenador:</strong> <rrodrigues.iq@gmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN, 12</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CRISTIAN FOLLMER  <crisfollmer@gmail.com><br>JÉSSICA FRONTINO PAULINO  <jessicafpaulino@gmail.com><br>LUIZ FERNANDO BRUM MALTA  <lfbmalta@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1837<br>2941<br>5127<br>5695<br>6181<br>6524</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Matemática 3</h4>
+                        <p class="session-location">CCMN / Decania - Sala 006</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.997</p>
+        <p><strong>Coordenador:</strong> <vbouca@im.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 006, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CAROLINA LEMOS DE OLIVEIRA  <carolina@im.ufrj.br><br>ERIK ANTONIO ROJAS MENDOZA  <erikrm29@gmail.com><br>FELIPPE SOARES GUIMARAES  <felippe@im.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1581<br>1601<br>2377<br>3978<br>5404<br>5994</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>18:30 às 20:30h</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Sessão Dialógica e Interdisciplinar 03: Geografia e Matemática</h4>
+                        <p class="session-location">CCMN -Decania - 015</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.523</p>
+        <p><strong>Coordenador:</strong> <hugo@dme.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 015, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>MARIA NAÍSE DE OLIVEIRA PEIXOTO  <marianaisepeixoto@gmail.com><br>SELENE ALVES MAIA  <selene@im.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1634<br>4496<br>4505<br>4897<br>5411</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div></div><div id="day-panel-4" class="day-container "><h2>26/09/2025 (Sexta)</h2>
+                    <div class="timeslot-container"><h3></h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oficina" data-modalidade="modalidade-oficina">
+                        <h4>OFICINA: RENOVÁVEIS −TECNOLOGIA E ARTE - Paula Lessa</h4>
+                        <p class="session-location">Local a definir</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> EXT.OFI.1087</p>
+        <p><strong>Coordenador:</strong> <rodolfosb@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> A definir</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ANNELISE CASELLATO  <casellato@iq.ufrj.br><br>RODOLFO SANTOS BARBOZA  <rodolfosb@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Extensão</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>81</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>09:00 às 12:00h</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Ensino de Física</h4>
+                        <p class="session-location">CCMN / Decania - Sala 004</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.336</p>
+        <p><strong>Coordenador:</strong> <irina@if.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 004, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CARLOS AUGUSTO DOMINGUES ZARRO  <CARLOS.ZARRO@IF.UFRJ.BR><br>FABRICIO TOSCANO  <toscano@if.ufrj.br><br>MALENA OSORIO HOR-MEYLL  <malenahor@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1051<br>1909<br>2871<br>3744<br>4797<br>5017<br>6146<br>6509</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>BACIA DOS PARECIS</h4>
+                        <p class="session-location">CCMN / Decania - Sala 005</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.444</p>
+        <p><strong>Coordenador:</strong> <neysi@geologia.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 005, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CLARISSE MONTEIRO FERNANDES  <cmfernandes@geologia.ufrj.br><br>FELIPE VASCONCELLOS  <felipe.crocodilo@gmail.com></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1155<br>1162<br>1663<br>1706<br>3673<br>5018<br>5664</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO Urca - 6M1</h4>
+                        <p class="session-location">CCMN -Decania - 002</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.511</p>
+        <p><strong>Coordenador:</strong> <ejpmaia@gmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 002, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>EDUARDO JOSé PEREIRA MAIA  <ejpmaia@gmail.com><br>NELSON FERNANDES  <nelsonff@acd.ufrj.br><br>RAFAEL SILVA DE BARROS  <rafael.barros@igeo.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>824<br>1271<br>2398<br>3445<br>4303<br>5124<br>5399</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>QUÍMICA ORAL DIURNO 15</h4>
+                        <p class="session-location">CCMN - 08</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.921</p>
+        <p><strong>Coordenador:</strong> <maiara@iq.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN, 08</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>DANIELLA LOPEZ VALE  <daniellavale@iq.ufrj.br><br>MAGALY GIRAO ALBUQUERQUE  <magaly@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>3456<br>4749<br>4775<br>5011<br>5572<br>6593</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>QUÍMICA ORAL DIURNO 13</h4>
+                        <p class="session-location">CCMN - 08</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> PEX.EXT.UNI.ORA.937</p>
+        <p><strong>Coordenador:</strong> <barbara.iq@gmail.com></p>
+        <p><strong>Local Completo:</strong> CCMN, 08</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ANITA FERREIRA DO VALLE  <avalle@iq.ufrj.br><br>CELESTE YARA DOS SANTOS SIQUEIRA   <celesteyara@hotmail.com><br>PIERRE MOTHE ESTEVES  <pesteves@iq.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Ensino-Pesquisa-Extensão<br>Extensão<br>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1752<br>2018<br>4253<br>6447<br>6461<br>6662</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>Matemática 4</h4>
+                        <p class="session-location">CCMN / Decania - Sala 006</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.998</p>
+        <p><strong>Coordenador:</strong> <mariane@im.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 006, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ANDREW JAMES CLARKE  <andrew@im.ufrj.br><br>DANIEL UNGARETTI BORGES  <daniel@im.ufrj.br><br>SERGEY SERGEEV  <sergeevse1@im.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>540<br>3157<br>4631<br>4854<br>4869<br>6614</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div>
+                    <div class="timeslot-container"><h3>14:30 às 17:30h</h3><div class="sessions-grid">
+                
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>BACIA DO TUCANO</h4>
+                        <p class="session-location">CCMN / Decania - Sala 005</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.445</p>
+        <p><strong>Coordenador:</strong> <j.figueiredo@geologia.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN / Decania, Sala 005, 3º</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>CLAUDIO GERHEIM PORTO  <porto@geologia.ufrj.br><br>SILVIA REGINA DE MEDEIROS  <silvia@geologia.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>861<br>3586<br>3619<br>4063<br>5223<br>5303<br>6637<br>6704</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    
+                    <div class="session-card modalidade-oral" data-modalidade="modalidade-oral">
+                        <h4>GEO Calabouço - 6T1</h4>
+                        <p class="session-location">CCMN -Decania - 002</p>
+                        <div class="tooltip"><div class="tooltip-content">
+        <p><strong>Código:</strong> UNI.ORA.512</p>
+        <p><strong>Coordenador:</strong> <ananetto@acd.ufrj.br></p>
+        <p><strong>Local Completo:</strong> CCMN -Decania, 002, 2</p><hr>
+        <p><strong>Avaliadores:</strong></p><div class=&quot;tooltip-list&quot;>ANA LUIZA COELHO NETTO  <ananetto@acd.ufrj.br><br>FLAVIA MORAES LINS DE BARROS  <flaviamlb@gmail.com><br>REBECA STEIMAN  <rsteiman@igeo.ufrj.br></div><hr>
+        <p><strong>Modalidades de Sessão:</strong></p><div class=&quot;tooltip-list&quot;>Pesquisa</div><hr>
+        <p><strong>Trabalhos:</strong></p><div class=&quot;tooltip-list&quot;>1332<br>1431<br>2277<br>2982<br>3123<br>3377<br>5513</div><hr>
+        <p><strong>Centro(s):</strong> Centro de Ciencias Matematicas e da Natureza</p>
+    </div></div>
+                    </div>
+                    </div></div></div></div>
+        </div>
+        <script>
+            function showDay(dayId, tabElement) {
+                document.querySelectorAll('.day-container').forEach(c => c.classList.remove('active'));
+                document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+                document.getElementById(dayId).classList.add('active');
+                tabElement.classList.add('active');
+            }
+            function updateFilters() {
+                const checked = new Set(Array.from(document.querySelectorAll('.filter-checkbox:checked'), el => el.value));
+                document.querySelectorAll('.session-card').forEach(card => {
+                    card.style.display = checked.has(card.dataset.modalidade) ? 'block' : 'none';
+                });
+            }
+            document.addEventListener('DOMContentLoaded', updateFilters);
+        </script>
+    </body>
+    </html>
+    
